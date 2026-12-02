@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Driven adapter: every repository port on one IndexedDB database, readable from the page and the service worker alike.",
-  "exports": { ".": "./src/index.ts" },
+  "description": "Driven adapter: every repository port on one IndexedDB database, readable from the page and the service worker alike; and the request (page only) to keep it on the device for good.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./durability": "./src/durability.ts"
+  },
   "dependencies": { "@hmpt/domain-contract": "0.1.0" }
 }
