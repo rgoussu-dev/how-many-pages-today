@@ -21,6 +21,7 @@ import { createBrowserInstaller } from '@hmpt/infra-install-browser';
 import { BrowserReminderScheduler } from '@hmpt/infra-reminders-browser';
 import { RegistrationNotifier } from '@hmpt/infra-reminders-browser/notifier';
 import { openReadingDatabase } from '@hmpt/infra-storage-indexeddb';
+import { keepOnDevice } from '@hmpt/infra-storage-indexeddb/durability';
 import { provideContexts, type Context } from '@hmpt/kernel/context';
 import { localizeShell } from './localize-shell';
 import { startRouter } from './router';
@@ -40,6 +41,9 @@ const worker = registerServiceWorker(`${base}sw.js`);
 
 async function assemble(): Promise<ReadingApp> {
   const storage = await openReadingDatabase(databaseName);
+  // Ask the browser not to evict the reader's history when space runs low. Never awaited:
+  // where the browser asks the reader (Firefox), boot must not wait on the answer.
+  void keepOnDevice();
   return createReadingApp({
     history: storage.history,
     profiles: storage.profiles,

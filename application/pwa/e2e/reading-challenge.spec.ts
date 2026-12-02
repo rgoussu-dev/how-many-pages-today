@@ -117,6 +117,24 @@ test('works offline once installed', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
+test('asks the browser to keep the reading history on the device, on every start', async ({ page }) => {
+  // Stand in for the browser's answer: headless Chromium's own heuristics are not ours to test.
+  await page.addInitScript(() => {
+    const probe = window as unknown as { persistAsked: number };
+    probe.persistAsked = 0;
+    navigator.storage.persisted = async () => false;
+    navigator.storage.persist = async () => {
+      probe.persistAsked += 1;
+      return true;
+    };
+  });
+  await page.reload();
+  await expect(card(page).locator('[data-pages]')).not.toHaveText('…');
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { persistAsked: number }).persistAsked))
+    .toBe(1);
+});
+
 test('a new range redraws an unread card that no longer fits', async ({ page }) => {
   await tab(page, 'You').click();
   const form = page.locator('hmpt-range-form');
